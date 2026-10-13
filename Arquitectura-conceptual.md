@@ -46,13 +46,15 @@ Interpreta el contexto, explica recomendaciones, responde preguntas y propone ad
 
 - **Plataforma objetivo**: Android. No hay versión web por ahora.
 - **Framework móvil**: React Native con Expo.
+- **Versión de Expo SDK**: 53.
+- **Cliente Firebase en React Native**: Firebase JS SDK oficial (compatible con Expo Go).
 - **Persistencia y autenticación**: Firebase — Firestore como base de datos y Authentication para identidad.
+- **Estructura del proyecto**: archivos en la raíz del repo. No es monorepo.
 
 ### Pendiente de definir sobre el stack
 
-- *Por definir*: versión concreta del SDK de Expo.
-- *Por definir*: cliente Firebase en React Native a usar (Firebase JS SDK oficial vs. `@react-native-firebase`). Esta decisión cambia el ciclo de desarrollo:
-  - Firebase JS SDK: funciona en Expo Go, rápido de levantar.
-  - `@react-native-firebase`: más completo, requiere EAS Build.
-- *Por definir*: estructura de carpetas (raíz del repo vs. monorepo con `apps/mobile/`).
-- *Por definir*: gestión de configuración sensible (`google-services.json`, claves API, qué se commitea y qué no).
+- *Por definir*: gestión de configuración sensible (`google-services.json`, claves API, qué se commitea y qué no). Defaults razonables mientras tanto:
+  - `google-services.json` siempre fuera del repo.
+  - Claves públicas de Firebase en `.env` con prefijo `EXPO_PUBLIC_` (Expo las expone al bundle del cliente).
+  - `.env.example` sí se commitea como plantilla.
+- *Por definir*: método de inicialización del proyecto Expo (`expo init` vs. plantilla manual).
