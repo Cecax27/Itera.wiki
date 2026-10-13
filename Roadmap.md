@@ -23,7 +23,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H0 — Bootstrap y andamiaje técnico
+## H0 — Bootstrap y andamiaje técnico ✅
 
 **Objetivo**: que la app arranque limpia en Android con Firebase conectado y la estructura de capas en su sitio.
 
@@ -31,24 +31,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: infraestructura.
 
-**Tareas**:
-
-- Reemplazar el `App.tsx` por una pantalla de smoke test que llame a `getAuthInstance()` y a `getDbInstance()` y muestre por pantalla que ambos responded. Esto confirma que Firebase está conectado y las claves son correctas.
-- Definir la estructura de `src/`: dónde vivirá `domain/` (entidades puras, sin React ni Firebase) y `app/` (UI, navegación, hooks).
-- Reemplazar el `.gitignore` si fuera necesario para que incluya artefactos del flujo de desarrollo (no debería, ya está alineado con RN + Expo + Firebase).
-- Decidir cómo se inicializa Firebase en testing (probablemente un emulador local, ver pendiente).
-
-**Pendiente de definir**:
-
-- *Por definir*: si vamos a usar Firebase Emulator Suite para desarrollo local (recomendado) o directamente contra el proyecto real `itera-4f63c`.
-- *Por definir*: navegación. ¿`@react-navigation/native` (lo más común en RN sin expo-router), `expo-router` (requiere instalar), o un sistema propio mínimo?
-- *Por definir*: estructura final de `src/` (probablemente `src/app/` para UI, `src/domain/` para lógica, `src/infrastructure/` ya creada).
-
-**Criterio de salida**:
-
-- `npm run android` arranca la app en un emulador o dispositivo.
-- La pantalla de smoke test confirma que `getAuthInstance()` y `getDbInstance()` responden sin error.
-- `tsc --noEmit` pasa limpio.
+**Estado**: cerrado (octubre 2026). Tres capas creadas (`src/app/`, `src/domain/`, `src/infrastructure/firebase/`), navegación mínima con `@react-navigation/native`, smoke test de Firebase en `TodayScreen`, emulador opcional detrás de `EXPO_PUBLIC_USE_FIREBASE_EMULATOR`, Vitest configurado con alias `@/*` y entorno `node` por defecto, scripts `npm test`, `npm run test:watch` y `npm run emulator` añadidos.
 
 ---
 
