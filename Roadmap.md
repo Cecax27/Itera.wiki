@@ -82,7 +82,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H3 — Sesión del día
+## H3 — Sesión del día ✅
 
 **Objetivo**: al abrir la app, el usuario ve su sesión recomendada del día con duración estimada, ejecución y propósito.
 
@@ -90,25 +90,20 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: datos + UI.
 
-**Tareas**:
+**Estado**: cerrado (octubre 2026).
 
-- Pantalla "Hoy" (la principal). Tres bloques según el briefing: entrenamiento recomendado, semana, pequeña muestra de progreso.
-- Resolver la sesión del día desde el plan (la sesión cuya fecha coincide con hoy).
-- Mostrar propósito de la sesión (campo `purpose` en el modelo de `session`).
-- Permitir marcar ejercicios o bloques como completados (estado local por ahora; la persistencia llega en H6).
-- Navegación: tres destinos principales (Hoy, Plan, Progreso) más un menú secundario (Perfil, Ajustes).
-
-**Pendiente de definir**:
-
-- *Por definir*: estructura del menú de navegación (tabs inferior, drawer, etc.).
-- *Por definir*: qué datos de "progreso" se muestran en la pantalla principal (volumen semanal, racha, distancia acumulada, etc.).
-- *Por definir*: acción contextual de "¿Por qué me toca esta sesión?" — en este hito puede ser un texto plano; la versión con IA entra en H7.
-
-**Criterio de salida**:
-
-- Al abrir la app, el usuario ve su sesión del día con propósito y duración estimada.
-- Puede marcar ejercicios como completados.
-- Identifica la siguiente sesión en menos de 30 segundos.
+- Dominio (`src/domain/planning/today.ts`):
+  - `weekDayOf(dateIso)` mapea ISO a WeekDay.
+  - `getTodaySessions(plan, dateIso)` devuelve las sesiones del día (vacío = descanso).
+  - `getNextSession(plan, dateIso)` busca la siguiente sesión recorriendo la semana.
+  - `computeWeekProgress(plan)` resume total, counts por disciplina y km totales.
+  - 10 tests Vitest cubriendo casos normales y bordes.
+- UI (`TodayScreen`):
+  - Encabezado con día actual + resumen compacto de la semana (1 línea).
+  - Sesión del día con propósito bajo el título, detalles (ejercicios para fuerza, bloques para carrera).
+  - Si es descanso: card con "Hoy descansas" y la próxima sesión.
+  - Botón "Empezar" como acción principal (el flujo real de inicio de sesión llega en H6).
+- Navegación con bottom-tabs (Hoy, Plan, Ajustes) resuelta en H2.
 
 ---
 
