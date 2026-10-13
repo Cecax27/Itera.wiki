@@ -46,15 +46,43 @@ Interpreta el contexto, explica recomendaciones, responde preguntas y propone ad
 
 - **Plataforma objetivo**: Android. No hay versión web por ahora.
 - **Framework móvil**: React Native con Expo.
-- **Versión de Expo SDK**: 53.
+- **Versión de Expo SDK**: 57 (la 53 fue inicialmente propuesta, pero `create-expo-app@latest` instaló la más reciente).
 - **Cliente Firebase en React Native**: Firebase JS SDK oficial (compatible con Expo Go).
 - **Persistencia y autenticación**: Firebase — Firestore como base de datos y Authentication para identidad.
 - **Estructura del proyecto**: archivos en la raíz del repo. No es monorepo.
+- **applicationId Android**: `com.bitabit.itera`.
+- **Lenguaje**: TypeScript con `strict: true`. Path alias `@/*` apunta a `src/*`.
 
-### Pendiente de definir sobre el stack
+### Estructura del código
 
-- *Por definir*: gestión de configuración sensible (`google-services.json`, claves API, qué se commitea y qué no). Defaults razonables mientras tanto:
-  - `google-services.json` siempre fuera del repo.
-  - Claves públicas de Firebase en `.env` con prefijo `EXPO_PUBLIC_` (Expo las expone al bundle del cliente).
-  - `.env.example` sí se commitea como plantilla.
-- *Por definir*: método de inicialización del proyecto Expo (`expo init` vs. plantilla manual).
+```
+.
+├── app.json                  # Configuración Expo (nombre, slug, scheme, iconos, paquete Android)
+├── index.ts                  # Punto de entrada: registra src/App como componente raíz
+├── package.json              # Dependencias y scripts (start, ios, android, typecheck, lint)
+├── tsconfig.json             # Extiende expo/tsconfig.base con strict + path alias @/* → src/*
+├── .env.example              # Variables públicas EXPO_PUBLIC_FIREBASE_* (plantilla, sí se commitea)
+├── assets/                   # Iconos y splash por defecto
+└── src/
+    ├── App.tsx               # Componente raíz de la app
+    └── infrastructure/       # Aísla dependencias externas del dominio
+        └── firebase/         # Único punto de la app que importa 'firebase/*'
+            ├── config.ts     # Lee EXPO_PUBLIC_* y asegura que están todas
+            ├── client.ts     # Singleton Firebase (Auth + Firestore) con persistencia AsyncStorage
+            └── index.ts      # Re-exports públicos del módulo
+```
+
+### Principios de arquitectura ya implementados
+
+- **Capa de infraestructura aislada**: el resto de la app solo puede importar desde `src/infrastructure/firebase/`, nunca directamente desde `firebase/app`, `firebase/auth` o `firebase/firestore`. Esto facilita cambiar de backend en el futuro.
+- **Variables de entorno públicas con prefijo `EXPO_PUBLIC_`**: las claves de Firebase son identificadores públicos, así que pueden vivir en el bundle del cliente. `.env` está ignorado por `.gitignore`.
+- **TypeScript estricto** en todo el código.
+
+### Pendiente de definir
+
+- *Por definir*: reglas de seguridad de Firestore (cómo limitar acceso por usuario, qué colecciones son privadas vs. compartidas).
+- *Por definir*: modelo de datos de dominio (entidades, agregados, validaciones). Vive en código, no en reglas de Firestore.
+- *Por definir*: capa de IA (cliente LLM, prompts, herramientas).
+- *Por definir*: motor de planificación (reglas de progresión, validaciones, calendario).
+- *Por definir*: estructura de `src/` para dominio (probablemente `src/domain/` y `src/app/` para separar lógica de UI).
+- *Por definir*: tests (framework, ubicación, cobertura mínima).
