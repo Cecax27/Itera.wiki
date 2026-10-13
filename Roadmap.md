@@ -55,7 +55,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H2 — Plan semanal (carrera y fuerza)
+## H2 — Plan semanal (carrera y fuerza) ✅
 
 **Objetivo**: el usuario ve en su semana las sesiones combinadas de carrera y fuerza, con ejercicios, series, repeticiones, descansos y ritmos/intensidades.
 
@@ -63,29 +63,22 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: datos + motor.
 
-**Tareas**:
+**Estado**: cerrado (octubre 2026).
 
-- Diseñar el modelo de datos: `users/{userId}/plans/{planId}` con `sessions[]` para la semana. Cada sesión tiene `discipline` (`running | strength`), ejercicios/bloques, fecha.
-- Modelo de `running_session`: distancia objetivo, ritmo objetivo, tipo (intervalos, tempo, fácil, largo).
-- Modelo de `strength_session`: ejercicios con series, reps, peso objetivo, descanso.
-- Crear el motor de planificación en `src/domain/planning/` (TypeScript puro, testeable sin Firebase).
-- Funciones mínimas del motor: generar un plan semanal vacío, asignar sesiones a días según disponibilidad, validar que carrera y fuerza no se pisan en la misma franja.
-- UI: pantalla "Plan semanal" con vista de 7 días. Toque a una sesión para ver el detalle.
-- Persistir el plan generado en Firestore.
-
-**Pendiente de definir**:
-
-- *Por definir*: reglas formales de progresión (cuánto subir el peso cada semana, cómo aumentar km, etc.). Probablemente se empieza con reglas simples y se iteran.
-- *Por definir*: cuántas sesiones por semana como mínimo/máximo.
-- *Por definir*: heurística inicial para asignar días (¿días alternos? ¿L-X-V? ¿segun disponibilidad del perfil?).
-- *Por definir*: cómo se genera el primer plan (¿reglas fijas? ¿prompt inputado?). En el MVP probablemente reglas fijas; la IA entra en H7.
-
-**Criterio de salida**:
-
-- El usuario ve los 7 días de la semana con sesiones asignadas.
-- Toque a una sesión de fuerza muestra ejercicios, series, reps.
-- Toque a una sesión de carrera muestra tipo, distancia y ritmo objetivo.
-- El plan se persiste y se recarga al cerrar y abrir la app.
+- Modelo de datos: `users/{uid}/plans/current` (un único plan activo en el MVP).
+- Tipos: `Plan`, `PlanConfig`, `RunBlock`, `RunSession`, `StrengthExercise`, `StrengthSession`, `Session` (unión discriminada por discipline).
+- Motor puro `src/domain/planning/generator.ts`:
+  - `generatePlan(profile, config, now)`: plan semanal completo.
+  - `assignSessionsToDays`: respeta no consecutivos en strength, no carrera tras strength intensa, una sesión por día.
+  - `pickAlternates`: reserva días alternos para strength.
+  - Fallback documentado: si no caben todas las sesiones, recorta strength antes de pasarlas al asignador.
+  - 18 tests Vitest.
+- Configuración por defecto: 3-5 sesiones por semana, 45 min/sesión, distribuidas según objetivo principal (60/40).
+- `firestorePlanRepository` con `users/{uid}/plans/current`.
+- Hook `usePlan` (load / generateFromProfile / refresh).
+- `PlanScreen` muestra 7 días con su sesión o 'Descanso'.
+- `RootStack` ahora con bottom-tabs (Hoy, Plan, Ajustes).
+- Generación automática al confirmar el onboarding.
 
 ---
 
