@@ -21,6 +21,7 @@ Itera es un entrenador deportivo personal basado en IA que transforma objetivos 
 | [Métricas de éxito](./Métricas-de-éxito) | Hipótesis de validación iniciales para saber si el MVP funciona. |
 | [Identidad visual](./Identidad-visual) | Brand system: concepto, paleta, tipografía, logotipo, componentes y modo entrenamiento. |
 | [Implementación visual](./Implementación-visual) | Orden y filosofía para llevar la identidad al producto. |
+| [Roadmap](./Roadmap) | Hitos numerados para convertir el MVP en una app funcional, sin plazos. |
 
 ---
 
