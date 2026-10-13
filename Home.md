@@ -19,6 +19,8 @@ Itera es un entrenador deportivo personal basado en IA que transforma objetivos 
 | [Principios de producto](./Principios-de-producto) | Principios que guían qué construir y qué descartar. |
 | [Cómo funciona](./Cómo-funciona) | Flujo principal de uso y decisión de diseño del historial. |
 | [Métricas de éxito](./Métricas-de-éxito) | Hipótesis de validación iniciales para saber si el MVP funciona. |
+| [Identidad visual](./Identidad-visual) | Brand system: concepto, paleta, tipografía, logotipo, componentes y modo entrenamiento. |
+| [Implementación visual](./Implementación-visual) | Orden y filosofía para llevar la identidad al producto. |
 
 ---
 
