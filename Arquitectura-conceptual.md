@@ -37,8 +37,22 @@ Interpreta el contexto, explica recomendaciones, responde preguntas y propone ad
 
 ## Pendiente de definir
 
-- *Por definir*: stack y framework concretos (lenguaje, runtime, base de datos).
 - *Por definir*: cómo se aísla la IA del código de dominio (interfaz, adapter, contrato).
 - *Por definir*: dónde vive cada capa (monolito modular, servicios, librería + app).
 - *Por definir*: cómo se sincroniza el motor de planificación con la IA cuando hay propuestas de cambio.
 - *Por definir*: reglas formales de progresión que vivirá el motor de planificación.
+
+## Stack confirmado (octubre 2026)
+
+- **Plataforma objetivo**: Android. No hay versión web por ahora.
+- **Framework móvil**: React Native con Expo.
+- **Persistencia y autenticación**: Firebase — Firestore como base de datos y Authentication para identidad.
+
+### Pendiente de definir sobre el stack
+
+- *Por definir*: versión concreta del SDK de Expo.
+- *Por definir*: cliente Firebase en React Native a usar (Firebase JS SDK oficial vs. `@react-native-firebase`). Esta decisión cambia el ciclo de desarrollo:
+  - Firebase JS SDK: funciona en Expo Go, rápido de levantar.
+  - `@react-native-firebase`: más completo, requiere EAS Build.
+- *Por definir*: estructura de carpetas (raíz del repo vs. monorepo con `apps/mobile/`).
+- *Por definir*: gestión de configuración sensible (`google-services.json`, claves API, qué se commitea y qué no).
