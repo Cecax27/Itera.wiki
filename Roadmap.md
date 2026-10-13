@@ -35,7 +35,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H1 — Perfil y objetivos deportivos
+## H1 — Perfil y objetivos deportivos ✅
 
 **Objetivo**: el usuario puede crear su perfil deportivo con sus objetivos, disponibilidad semanal, equipamiento, preferencias y restricciones.
 
@@ -43,28 +43,15 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: datos.
 
-**Tareas**:
+**Estado**: cerrado (octubre 2026).
 
-- Diseñar el modelo de datos de `profile` y `goals` (campos mínimos: experiencia, objetivos, disponibilidad semanal, equipamiento, restricciones).
-- Crear `src/domain/profile/` con entidades puras (TypeScript puro, sin Firebase) y validaciones.
-- Crear `src/infrastructure/firebase/repositories/profile.ts` que adapta el dominio al SDK de Firestore.
-- Pantallas de onboarding: bienvenida → datos básicos → objetivos → disponibilidad → equipamiento → restricciones → resumen.
-- Persistir el perfil en Firestore bajo `users/{userId}/profile`.
-- Hook `useProfile()` que carga el perfil desde Firestore y permite actualizarlo.
-- Reglas de seguridad de Firestore: solo el usuario autenticado puede leer/escribir su propio `users/{userId}/profile`.
-
-**Pendiente de definir**:
-
-- *Por definir*: campos concretos del modelo de datos (cuántos slots de disponibilidad, qué niveles de experiencia, etc.).
-- *Por definir*: si los objetivos son múltiples (`goals[]`) o uno principal + secundarios.
-- *Por definir*: política de edición del perfil después del onboarding (libre, o solo ciertos campos).
-- *Por definir*: si el primer arranque obliga a completar perfil antes de mostrar cualquier pantalla.
-
-**Criterio de salida**:
-
-- El usuario puede completar el onboarding, cerrar la app, volver a abrirla y ver sus datos persistidos.
-- Las reglas de seguridad bloquean el acceso desde otra cuenta.
-- Identificar la siguiente pantalla posible en menos de 30 segundos (criterio del briefing).
+- Modelo de datos con objetivo principal + secundarios, experiencia en tres niveles, disponibilidad semanal por franjas, equipamiento como checklist de 10 IDs y restricciones con lesiones + notas.
+- Dominio puro (`src/domain/profile/`) con tipos, validadores (`validateProfile`, `createProfile`), factories (`emptyAvailability`, `emptyEquipment`, `emptyRestrictions`), interfaz `ProfileRepository` y 18 tests Vitest.
+- Implementación de Firestore (`src/infrastructure/firebase/repositories/profileRepository.ts`) que persiste bajo `users/{userId}/profile/main` y valida al leer para tolerar documentos legacy.
+- Hook `useProfile()` con sign-in anónimo automático en desarrollo, carga vía `onAuthStateChanged`, save y refresh.
+- Flujo de onboarding de 8 pasos (bienvenida, datos básicos, objetivo principal, secundarios, disponibilidad, equipamiento, restricciones, resumen) que bloquea la app hasta completarse.
+- Reglas de seguridad en `firestore.rules`: cada usuario accede solo a `users/{uid}/*`, todo lo demás denegado.
+- Auth provisional: `signInDevAnonymously()` para que el primer usuario use la app sin login hasta que se implemente el flujo real.
 
 ---
 
