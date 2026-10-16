@@ -208,7 +208,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H7 — Asistente que explica y adapta
+## H7 — Asistente que explica y adapta (en curso)
 
 **Objetivo**: el usuario puede preguntar al asistente sobre su plan y recibir explicaciones. La IA propone cambios ante sesiones completadas, omitidas o cambios de disponibilidad/recuperación, y esos cambios se registran como eventos.
 
@@ -216,30 +216,38 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: IA + motor + datos.
 
-**Tareas**:
+**Estado**: implementación preparada, pendiente de configurar secretos y validar una llamada real a OpenAI. La interfaz y los contratos funcionan con fallback local; Cloud Functions no se ha desplegado.
 
-- Módulo `src/infrastructure/llm/` (cliente LLM intercambiable: por ahora un proveedor, mañana se puede cambiar).
-- Módulo `src/domain/assistant/` con la lógica del proyecto (qué puede preguntar, qué puede proponer, qué límites tiene).
-- Pantalla de chat (accesible mediante acción contextual, no como panel fijo en la pantalla principal — esto viene de la wiki Identidad-visual).
-- Acción contextual "¿Por qué me toca esta sesión?" en la pantalla principal y en la sesión del día.
-- Motor de reglas para adaptar el plan: si el usuario perdió una, cambió el plan a última hora o reporta fatiga, el asistente propone un plan alternativo.
-- Persistir todos los cambios propuestos bajo `users/{userId}/planChanges/{changeId}` con: estado previo, estado nuevo, motivo, fuente (usuario / asistente), timestamp.
-- Limitar el adaptador a "datos conocidos, estimaciones e incertidumbre" en cada respuesta (regla del briefing).
+- `src/infrastructure/llm/` expone un contrato de asistente intercambiable. Primera integración: OpenAI desde Firebase Functions Node 22; modelo configurable (`gpt-6-luna` por defecto).
+- La credencial `OPENAI_API_KEY` vive en Firebase Secret Manager, nunca en Expo ni en variables `EXPO_PUBLIC_*`.
+- `src/domain/assistant/` contiene la detección conservadora de señales de alarma y un fallback determinista.
+- `AssistantScreen` se abre mediante la acción contextual "¿Por qué me toca esta sesión?" desde Hoy; no hay pestaña de chat fija.
+- El backend lee solo el perfil deportivo, el plan actual y el historial reciente del uid autenticado. No envía nombre, correo ni uid al proveedor.
+- Herramientas permitidas: cargar contexto deportivo y producir una propuesta estructurada. No hay herramientas para escribir el plan ni llamadas arbitrarias a Firestore.
+- Las propuestas pueden mover, añadir, quitar o reemplazar sesiones y ajustar ejercicios/cargas. El motor valida disponibilidad, número de sesiones y reglas básicas de convivencia entre carrera y fuerza.
+- `users/{userId}/planChanges/{changeId}` conserva `previousPlan`, `proposedPlan`, motivo, fuente, estado (`proposed`/`accepted`/`rejected`) y fechas. El plan activo solo cambia tras una aceptación explícita; las reglas de Firestore impiden que el cliente escriba directamente en `planChanges`.
+- Si OpenAI falla, el plan queda intacto y se muestra una respuesta etiquetada como regla del motor; no se presenta como respuesta de IA.
+- El filtro de seguridad funciona en cliente y servidor: dolor/lesión, dolor torácico, mareo/desmayo, falta de aire inusual y enfermedad aguda detienen las propuestas; el asistente no diagnostica.
 
-**Pendiente de definir**:
+**Decisiones cerradas**:
 
-- *Por definir*: proveedor de LLM para el MVP. La capa de IA debe ser intercambiable. Opciones razonables para empezar: OpenAI, Anthropic, Gemini, o un modelo open-source vía Ollama local si el móvil lo soporta.
-- *Por definir*: formato exacto del evento en `planChanges` (campos, validaciones).
-- *Por definir*: prompts y herramientas que verá el LLM (lista de tools que puede llamar).
-- *Por definir*: comportamiento cuando el LLM no está disponible (¿el motor de planificación propone reglas fijas en su lugar?).
-- *Por definir*: señales de alarma concretas que disparan el modo seguro (dolor persistente, indicadores de sobreentrenamiento). Esto es un límite duro del producto.
-- *Por definir*: si el asistente puede modificar ejercicios concretos o solo sugiere reordenar/reemplazar sesiones.
+- Proveedor: OpenAI mediante Cloud Functions; clave en Secret Manager.
+- El asistente lee perfil, plan e historial, y solo propone. El usuario acepta/rechaza; cada estado queda auditado.
+- Se permiten propuestas sobre sesiones, ejercicios y cargas, sin sobrescribir el snapshot anterior.
+- Fallback del motor visible y sin cambios automáticos.
+- Señales de seguridad conservadoras y respuestas sin diagnóstico.
+
+**Pendiente antes de uso real**:
+
+- Configurar `OPENAI_API_KEY` localmente en `functions/.secret.local` o en Firebase Secret Manager; no compartir ni commitear la clave.
+- Desplegar Cloud Functions en un proyecto con plan Blaze y probar el flujo end-to-end con autenticación real.
+- Validar en uso que las propuestas sean claras, aplicables y seguras; ajustar prompts/modelo si hace falta.
 
 **Criterio de salida**:
 
 - El usuario puede preguntar "¿Por qué me toca esta sesión hoy?" y recibe una respuesta basada en su plan y su historial.
 - Si el usuario marca una sesión como omitida, el asistente propone una adaptación coherente con su estado.
-- Cada cambio propuesto se registra en `planChanges` con motivo y datos que lo motivaron.
+- Cada propuesta queda en `planChanges` con motivo, snapshots anterior/nuevo y estado; el plan actual solo cambia después de aceptarla.
 - Si el LLM no está disponible, la app sigue funcionando con el plan actual sin romperse.
 - La IA no da recomendaciones que crucen el límite de seguridad (diagnóstico, sustituto de profesional sanitario).
 
