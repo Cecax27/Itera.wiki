@@ -153,6 +153,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 - Métricas semanales: distancia real de carrera (planificada y libre), volumen de fuerza (`peso × repeticiones`) y adherencia a las sesiones planificadas.
 - Historial filtrable por disciplina (todo, carrera, fuerza) y periodo (esta semana, últimos 30 días, todo).
 - Cada elemento muestra fecha, origen (planificado/libre) y resultado realizado; carrera incluye distancia, ritmo, duración y RPE, fuerza incluye series, volumen y RPE medio.
+- El usuario puede eliminar un registro desde Progreso con confirmación. Se borran el documento de sesión y sus resultados subordinados; el plan semanal no se modifica.
 - La adherencia solo se calcula cuando el plan activo corresponde a la semana actual. Cuenta una sesión de carrera con resultado guardado y una sesión de fuerza cuando están registradas todas las series previstas. Las sesiones libres contribuyen a las métricas de carga, no a la adherencia.
 - Ajustes deja de ser una pestaña principal y se abre como pantalla secundaria desde el icono de configuración en Progreso.
 - Validado con pruebas de filtros/agregaciones, `npm run typecheck` y exportación Android de Expo.
@@ -168,6 +169,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 **Criterio de salida**:
 
 - El usuario puede revisar entrenamientos registrados y filtrar por disciplina y periodo.
+- El usuario puede eliminar un registro y este deja de contribuir al historial, volumen y adherencia.
 - El resumen muestra los kilómetros y el volumen real de la semana, además de la adherencia cuando hay un plan activo para esa semana.
 - Las sesiones libres no alteran el plan ni se cuentan como sesiones planificadas realizadas.
 
