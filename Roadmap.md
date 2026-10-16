@@ -173,33 +173,35 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H6 — Modo entrenamiento aislado
+## H6 — Modo entrenamiento aislado ✅
 
 **Objetivo**: durante una sesión, la pantalla se simplifica al mínimo: ejercicio al centro, datos de la serie visibles, registrar serie como acción principal.
 
 **Capacidades del objetivo**: 3 (Entrenamiento del día, segunda cara, modo entrenamiento de la wiki Identidad-visual).
 
-**Capas**: UI.
+**Capas**: datos + UI.
 
-**Tareas**:
+**Estado**: implementado (octubre 2026). La sesión se inicia desde Hoy y ocupa una pantalla aislada de las pestañas de planificación. El estado y la posición se guardan en el documento de sesión de Firestore para reanudar tras volver a la app.
 
-- Pantalla "Entrenando" para sesiones de fuerza: un ejercicio, sus parámetros, dos acciones claras (registrar serie, no pude completar).
-- Pantalla equivalente para carrera: objetivo, ritmo, tiempo, intensidad, registro.
-- Persistir el estado "en entrenamiento" para no perder el contexto si la app se cierra.
-- Al terminar, confirmar el resultado y presentar la siguiente serie o ejercicio.
-- Acciones secundarias (consultar técnica, añadir nota, informar de molestias) disponibles pero no protagonistas.
-- Cumplir las 6 reglas del modo entrenamiento de la wiki Identidad-visual.
+- Fuerza: un ejercicio y una serie a la vez; registrar resultado o marcar la serie omitida. Los overrides de peso/repeticiones quedan como realizados y no cambian la prescripción del plan.
+- Carrera: objetivo y bloques previstos visibles; al terminar, registrar distancia, duración, RPE y ritmo calculado.
+- El progreso (estado, ejercicio/serie actual y descanso) se persiste bajo `users/{uid}/sessions/{sessionId}`; al volver se ofrece continuar o cerrar como incompleta.
+- El descanso es opcional: se muestra la duración prevista y se puede iniciar u omitir un temporizador manual; no avanza automáticamente.
+- Una serie omitida queda registrada explícitamente, sin inventar peso, repeticiones ni esfuerzo, y permite continuar con la siguiente.
+- Validado con pruebas de transición de estado, `npm run typecheck`, tests y exportación Android de Expo.
 
-**Pendiente de definir**:
+**Decisiones cerradas**:
 
-- *Por definir*: cómo se manejan los descansos entre series (timer visible, automático, opcional).
-- *Por definir*: si se permite modificar peso/reps en tiempo real sin regenerar el plan original (probablemente sí, registrando el cambio en el historial — esta es la decisión clave de "no sobrescribir").
-- *Por definir*: comportamiento si el usuario abandona la sesión a mitad.
+- Temporizador de descanso opcional y manual, sin avance automático.
+- Se permiten ajustes por serie; se guardan como resultado realizado y se conserva intacto lo planificado.
+- "No pude completar" registra la serie como omitida y continúa.
+- Si la app queda en segundo plano o se pausa, el usuario puede reanudar desde el mismo punto o terminar la sesión como incompleta; los resultados previos se conservan.
 
 **Criterio de salida**:
 
-- En mitad de una serie, con el móvil en una mano, el usuario puede registrar la serie en menos de 2 toques.
+- Con los datos de la serie introducidos, el usuario puede registrarla con una acción principal.
 - Las acciones secundarias no compiten visualmente con "Registrar serie".
+- Una sesión interrumpida puede reanudarse o cerrarse como incompleta sin perder resultados.
 - La wiki Identidad-visual se respeta (1 acción principal, espacio en blanco, sin distracciones).
 
 ---
