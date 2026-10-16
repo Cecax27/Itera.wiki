@@ -208,7 +208,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H7 — Asistente que explica y adapta (en curso)
+## H7 — Asistente que explica y adapta ✅
 
 **Objetivo**: el usuario puede preguntar al asistente sobre su plan y recibir explicaciones. La IA propone cambios ante sesiones completadas, omitidas o cambios de disponibilidad/recuperación, y esos cambios se registran como eventos.
 
@@ -216,9 +216,9 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: IA + motor + datos.
 
-**Estado**: implementación preparada, pendiente de desplegar Cloud Functions en Firebase Blaze y validar llamadas reales a OpenAI con claves individuales de usuario.
+**Estado**: implementado y desplegado (octubre 2026). Las Functions `askAssistant`, `testOpenAIConnection` y `resolvePlanChange` corren en `us-central1`; la prueba de conexión funciona con una API key individual configurada desde Ajustes.
 
-- `src/infrastructure/llm/` expone un contrato de asistente intercambiable. Primera integración: OpenAI desde Firebase Functions Node 22; cada usuario elige un modelo disponible (`gpt-6-luna` como preferencia inicial si su cuenta lo ofrece).
+- `src/infrastructure/llm/` expone un contrato de asistente intercambiable. Primera integración: OpenAI desde Firebase Functions Node 22; cada usuario elige un modelo disponible tras probar su clave.
 - Cada usuario introduce su API key y modelo en Ajustes. La clave se guarda en Android SecureStore y se envía de forma transitoria a Functions; no se guarda en Firestore, Secret Manager ni en el bundle Expo.
 - El botón de prueba consulta los modelos disponibles de OpenAI y permite seleccionar uno para esa cuenta/dispositivo.
 - `src/domain/assistant/` contiene la detección conservadora de señales de alarma y un fallback determinista.
@@ -238,9 +238,8 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 - Fallback del motor visible y sin cambios automáticos.
 - Señales de seguridad conservadoras y respuestas sin diagnóstico.
 
-**Pendiente antes de uso real**:
+**Pendiente**:
 
-- Desplegar Cloud Functions en un proyecto con plan Blaze y probar el flujo end-to-end con autenticación real y una clave individual introducida en Ajustes.
 - Validar en uso que las propuestas sean claras, aplicables y seguras; ajustar prompts/modelo si hace falta.
 
 ### Despliegue a Firebase Blaze
@@ -251,11 +250,15 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 4. Revisa la compilación: `npm --prefix functions run typecheck` y `npm --prefix functions run build`.
 5. Despliega el backend al proyecto correcto: `firebase deploy --project itera-4f63c --only functions`. El `predeploy` de `firebase.json` compila Functions automáticamente.
 6. Comprueba el despliegue con `firebase functions:list --project itera-4f63c`.
-7. En la app, cada usuario abre **Ajustes → Asistente con IA**, introduce su propia API key, pulsa **Probar conexión y cargar modelos** y elige un modelo. La clave se guarda en Android SecureStore y se envía de forma transitoria a la Function; no se crea una clave global en Firebase ni se usa `firebase functions:secrets:set`.
+7. En la app, cada usuario abre **Ajustes → Asistente con IA**, introduce su propia API key, pulsa **Probar conexión** y elige un modelo. La clave se guarda en Android SecureStore y se envía de forma transitoria a la Function; no se crea una clave global en Firebase ni se usa `firebase functions:secrets:set`.
 
 El buildpack necesita `@google-cloud/functions-framework` como dependencia directa de `functions/package.json`; si hiciera falta añadirla, ejecuta `pnpm --dir functions add @google-cloud/functions-framework` (no desde la raíz Expo).
 
 Si Cloud Build falla con `ERR_PNPM_IGNORED_BUILDS`, `functions/pnpm-workspace.yaml` aprueba únicamente los postinstall de `@firebase/util` y `protobufjs`; valida la configuración con `pnpm install --frozen-lockfile` desde `functions/` y vuelve a desplegar. No apruebes scripts de paquetes adicionales sin revisarlos.
+
+### Emulador local
+
+`npm run emulator` levanta Auth, Firestore (`8082`) y Functions; **no** arranca Storage porque el MVP no lo usa. Requiere Firebase CLI y Java 21+. El emulador escucha en `127.0.0.1`, así que para probar desde un móvil físico hace falta una red privada o un túnel; en ese caso configura `EXPO_PUBLIC_USE_FIREBASE_EMULATOR=true` y `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` con la dirección accesible desde el teléfono.
 
 Para desarrollo local se usa `npm run emulator` (Firebase CLI y Java instalados); la API key se introduce igualmente desde Ajustes y solo se conserva en SecureStore del dispositivo.
 
