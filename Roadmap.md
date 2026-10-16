@@ -243,6 +243,18 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 - Desplegar Cloud Functions en un proyecto con plan Blaze y probar el flujo end-to-end con autenticación real y una clave individual introducida en Ajustes.
 - Validar en uso que las propuestas sean claras, aplicables y seguras; ajustar prompts/modelo si hace falta.
 
+### Despliegue a Firebase Blaze
+
+1. En Firebase Console, cambia el proyecto `itera-4f63c` al plan Blaze y configura una cuenta de facturación. Las invocaciones de Functions se facturan al proyecto; el consumo de OpenAI se factura a cada usuario según la API key que introduce en su dispositivo.
+2. Instala Firebase CLI y autentícate: `npm install -g firebase-tools` y `firebase login`.
+3. Desde la raíz del repo, instala dependencias de Functions: `npm --prefix functions install`.
+4. Revisa la compilación: `npm --prefix functions run typecheck` y `npm --prefix functions run build`.
+5. Despliega el backend al proyecto correcto: `firebase deploy --project itera-4f63c --only functions`. El `predeploy` de `firebase.json` compila Functions automáticamente.
+6. Comprueba el despliegue con `firebase functions:list --project itera-4f63c`.
+7. En la app, cada usuario abre **Ajustes → Asistente con IA**, introduce su propia API key, pulsa **Probar conexión y cargar modelos** y elige un modelo. La clave se guarda en Android SecureStore y se envía de forma transitoria a la Function; no se crea una clave global en Firebase ni se usa `firebase functions:secrets:set`.
+
+Para desarrollo local se usa `npm run emulator` (Firebase CLI y Java instalados); la API key se introduce igualmente desde Ajustes y solo se conserva en SecureStore del dispositivo.
+
 **Criterio de salida**:
 
 - El usuario puede preguntar "¿Por qué me toca esta sesión hoy?" y recibe una respuesta basada en su plan y su historial.
