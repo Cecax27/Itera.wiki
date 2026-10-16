@@ -253,6 +253,8 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 6. Comprueba el despliegue con `firebase functions:list --project itera-4f63c`.
 7. En la app, cada usuario abre **Ajustes → Asistente con IA**, introduce su propia API key, pulsa **Probar conexión y cargar modelos** y elige un modelo. La clave se guarda en Android SecureStore y se envía de forma transitoria a la Function; no se crea una clave global en Firebase ni se usa `firebase functions:secrets:set`.
 
+Si Cloud Build falla con `ERR_PNPM_IGNORED_BUILDS`, `functions/pnpm-workspace.yaml` aprueba únicamente los postinstall de `@firebase/util` y `protobufjs`; valida la configuración con `pnpm install --frozen-lockfile` desde `functions/` y vuelve a desplegar. No apruebes scripts de paquetes adicionales sin revisarlos.
+
 Para desarrollo local se usa `npm run emulator` (Firebase CLI y Java instalados); la API key se introduce igualmente desde Ajustes y solo se conserva en SecureStore del dispositivo.
 
 **Criterio de salida**:
