@@ -216,10 +216,11 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: IA + motor + datos.
 
-**Estado**: implementación preparada, pendiente de configurar secretos y validar una llamada real a OpenAI. La interfaz y los contratos funcionan con fallback local; Cloud Functions no se ha desplegado.
+**Estado**: implementación preparada, pendiente de desplegar Cloud Functions en Firebase Blaze y validar llamadas reales a OpenAI con claves individuales de usuario.
 
-- `src/infrastructure/llm/` expone un contrato de asistente intercambiable. Primera integración: OpenAI desde Firebase Functions Node 22; modelo configurable (`gpt-6-luna` por defecto).
-- La credencial `OPENAI_API_KEY` vive en Firebase Secret Manager, nunca en Expo ni en variables `EXPO_PUBLIC_*`.
+- `src/infrastructure/llm/` expone un contrato de asistente intercambiable. Primera integración: OpenAI desde Firebase Functions Node 22; cada usuario elige un modelo disponible (`gpt-6-luna` como preferencia inicial si su cuenta lo ofrece).
+- Cada usuario introduce su API key y modelo en Ajustes. La clave se guarda en Android SecureStore y se envía de forma transitoria a Functions; no se guarda en Firestore, Secret Manager ni en el bundle Expo.
+- El botón de prueba consulta los modelos disponibles de OpenAI y permite seleccionar uno para esa cuenta/dispositivo.
 - `src/domain/assistant/` contiene la detección conservadora de señales de alarma y un fallback determinista.
 - `AssistantScreen` se abre mediante la acción contextual "¿Por qué me toca esta sesión?" desde Hoy; no hay pestaña de chat fija.
 - El backend lee solo el perfil deportivo, el plan actual y el historial reciente del uid autenticado. No envía nombre, correo ni uid al proveedor.
@@ -231,7 +232,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Decisiones cerradas**:
 
-- Proveedor: OpenAI mediante Cloud Functions; clave en Secret Manager.
+- Proveedor: OpenAI mediante Cloud Functions, con clave y modelo configurados por usuario.
 - El asistente lee perfil, plan e historial, y solo propone. El usuario acepta/rechaza; cada estado queda auditado.
 - Se permiten propuestas sobre sesiones, ejercicios y cargas, sin sobrescribir el snapshot anterior.
 - Fallback del motor visible y sin cambios automáticos.
@@ -239,8 +240,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Pendiente antes de uso real**:
 
-- Configurar `OPENAI_API_KEY` localmente en `functions/.secret.local` o en Firebase Secret Manager; no compartir ni commitear la clave.
-- Desplegar Cloud Functions en un proyecto con plan Blaze y probar el flujo end-to-end con autenticación real.
+- Desplegar Cloud Functions en un proyecto con plan Blaze y probar el flujo end-to-end con autenticación real y una clave individual introducida en Ajustes.
 - Validar en uso que las propuestas sean claras, aplicables y seguras; ajustar prompts/modelo si hace falta.
 
 **Criterio de salida**:
