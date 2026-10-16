@@ -107,7 +107,7 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H4 — Registro de resultados
+## H4 — Registro de resultados ✅
 
 **Objetivo**: el usuario registra lo planificado y lo realizado, distinguiendo ambos, sin pasos innecesarios.
 
@@ -115,26 +115,27 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 **Capas**: datos.
 
-**Tareas**:
+**Estado**: implementado (octubre 2026). El registro se abre desde Hoy y Plan; sus resultados se guardan en Firestore, pero todavía no hay una pantalla de historial. La consulta de sesiones anteriores corresponde a H5.
 
-- Modelo de `set` (serie de fuerza): peso, reps, esfuerzo percibido.
-- Modelo de `run_log`: distancia, ritmo, duración, esfuerzo percibido.
-- Persistir bajo `users/{userId}/sessions/{sessionId}/sets/{setId}` y `users/{userId}/sessions/{sessionId}/run_log`.
-- Formularios de registro mínimos: pre-rellenar con lo planificado, permitir override fácil.
-- Distinguir visualmente entre "lo planeado" y "lo realizado" en cada registro.
-- Hooks `useSessionSets()` y `useRunLog()` para cargar y registrar.
+- Dominio (`src/domain/training/`): metadatos de sesión, resultado por serie y registro de carrera; RPE entero de 1 a 10.
+- Persistencia en `users/{userId}/sessions/{sessionId}`; series en `sets/{setId}` y carrera en `run_log/result`. La sesión conserva su origen, fecha y, si estaba planificada, una instantánea de lo previsto.
+- Formularios accesibles desde Hoy y Plan. En fuerza, cada serie registra peso, repeticiones y RPE; en carrera, distancia, duración, ritmo calculado y RPE.
+- Los valores previstos se muestran separados de los realizados y se pueden ajustar sin sobrescribir el plan.
+- Hooks `useSessionSets()` y `useRunLog()` para cargar y registrar resultados.
+- Se admiten sesiones libres en carrera o fuerza; quedan identificadas como `source: "free"` y sin sesión planificada asociada.
+- Validado con `npm run typecheck`, tests de dominio y exportación Android de Expo.
 
-**Pendiente de definir**:
+**Decisiones cerradas**:
 
-- *Por definir*: escala de esfuerzo percibido (1-10, Borg CR10, RPE, etc.).
-- *Por definir*: si el registro es por serie individual o por ejercicio completo.
-- *Por definir*: si se permite registrar workouts no planificados (free training).
+- Esfuerzo percibido: RPE 1–10 (1 = muy fácil; 10 = esfuerzo máximo).
+- Fuerza: registrar cada serie individualmente.
+- Sesiones no planificadas: sí, se permiten como sesiones libres.
 
 **Criterio de salida**:
 
 - Tras completar una sesión de fuerza, todas las series quedan registradas con peso/reps/esfuerzo.
 - Tras completar una sesión de carrera, la distancia y ritmo quedan registrados.
-- El usuario registra al menos el 90% de las sesiones realizadas (criterio del briefing, se mide en validación).
+- El usuario registra al menos el 90% de las sesiones realizadas (criterio del briefing, se mide en validación de uso).
 
 ---
 
