@@ -139,36 +139,37 @@ Este roadmap traduce el [Alcance del MVP](./Alcance-del-MVP) en una secuencia de
 
 ---
 
-## H5 — Historial y análisis
+## H5 — Historial y análisis ✅
 
-**Objetivo**: el usuario consulta sus sesiones anteriores, evolución de marcas, volumen de entrenamiento y progresión de cargas, con comparaciones con sentido por disciplina.
+**Objetivo**: el usuario consulta sesiones anteriores con sus resultados reales y entiende un resumen semanal compacto de su actividad y adherencia.
 
 **Capacidades del MVP**: 5 (Historial y análisis).
 
 **Capas**: datos + UI.
 
-**Tareas**:
+**Estado**: implementado (octubre 2026). La pantalla Progreso muestra el resumen semanal y el historial; los resultados pueden filtrarse por disciplina y periodo. Ajustes queda como acceso secundario desde Progreso.
 
-- Pantalla "Progreso" con tres bloques: carrera, fuerza, cumplimiento.
-- Cálculo de métricas derivadas: volumen semanal (fuerza), km semanales (carrera), % de adherencia al plan.
-- Gráficas simples: evolución del ritmo medio en carrera (mismo espacio), progresión de carga en ejercicios clave (fuerza).
-- Listas de sesiones anteriores filtrables por disciplina y fecha.
-- Reglas duras de las gráficas (regla de la wiki Identidad-visual): una gráfica responde una pregunta concreta, las escalas son visibles, no se comparan métricas incompatibles, no se interpreta una sesión como tendencia.
+- Pantalla `ProgressScreen` con una sección fija de resumen semanal y una lista virtualizada de entrenamientos registrados.
+- Métricas semanales: distancia real de carrera (planificada y libre), volumen de fuerza (`peso × repeticiones`) y adherencia a las sesiones planificadas.
+- Historial filtrable por disciplina (todo, carrera, fuerza) y periodo (esta semana, últimos 30 días, todo).
+- Cada elemento muestra fecha, origen (planificado/libre) y resultado realizado; carrera incluye distancia, ritmo, duración y RPE, fuerza incluye series, volumen y RPE medio.
+- La adherencia solo se calcula cuando el plan activo corresponde a la semana actual. Cuenta una sesión de carrera con resultado guardado y una sesión de fuerza cuando están registradas todas las series previstas. Las sesiones libres contribuyen a las métricas de carga, no a la adherencia.
+- Ajustes deja de ser una pestaña principal y se abre como pantalla secundaria desde el icono de configuración en Progreso.
+- Validado con pruebas de filtros/agregaciones, `npm run typecheck` y exportación Android de Expo.
 
-**Pendiente de definir**:
+**Decisiones cerradas**:
 
-- *Por definir*: qué métricas se priorizan. Mi recomendación inicial:
-  - Carrera: km semanales, ritmo medio en sesiones comparables, tendencia a 4 semanas.
-  - Fuerza: volumen semanal por grupo muscular, mejor serie por ejercicio, progresión de pesos clave.
-- *Por definir*: cómo se elige "sesiones comparables" en carrera (mismo tipo, misma distancia, similar esfuerzo).
-- *Por definir*: librería de gráficas (la wiki dice "preferir componentes propios", pero una opción razonable para MVP es `victory-native` o `react-native-svg-charts`).
-- *Por definir*: periodicidad del resumen semanal (¿notificación? ¿sección fija en la app?).
+- Resumen deliberadamente mínimo: km de carrera, volumen de fuerza y adherencia al plan.
+- Sin gráficas en H5. `victory-native` no se incorpora; la visualización de tendencias se pospone.
+- La comparación de ritmos de carrera (tipo de sesión y distancia dentro de ±20%) queda aplazada junto con las gráficas.
+- El resumen es una sección fija en Progreso; no se envían notificaciones.
+- Navegación principal: Hoy, Plan y Progreso; Ajustes es secundario.
 
 **Criterio de salida**:
 
-- El usuario ve su evolución de ritmo en carrera en gráficas claras con escala visible.
-- El usuario ve su progresión de peso en al menos un ejercicio de fuerza.
-- Las gráficas no comparan métricas incompatibles.
+- El usuario puede revisar entrenamientos registrados y filtrar por disciplina y periodo.
+- El resumen muestra los kilómetros y el volumen real de la semana, además de la adherencia cuando hay un plan activo para esa semana.
+- Las sesiones libres no alteran el plan ni se cuentan como sesiones planificadas realizadas.
 
 ---
 
